@@ -1,0 +1,21 @@
+{
+  "template-404.html": "404.html",
+  "template-birthday-venue-chorley.html": "birthday-venue-chorley/index.html",
+  "template-celebrations.html": "celebrations/index.html",
+  "template-engagement-party-venue-chorley.html": "engagement-party-venue-chorley/index.html",
+  "template-enquire.html": "enquire/index.html",
+  "template-favicon.svg": "favicon.svg",
+  "template-freemasonry.html": "freemasonry/index.html",
+  "template-function-room-hire-chorley.html": "function-room-hire-chorley/index.html",
+  "template-gallery.html": "gallery/index.html",
+  "template-index.html": "index.html",
+  "template-meeting-room-hire-chorley.html": "meeting-room-hire-chorley/index.html",
+  "template-meetings.html": "meetings/index.html",
+  "template-party-venue-chorley.html": "party-venue-chorley/index.html",
+  "template-privacy.html": "privacy/index.html",
+  "template-robots.txt": "robots.txt",
+  "template-sitemap.xml": "sitemap.xml",
+  "template-venue-hire.html": "venue-hire/index.html",
+  "template-visit-accessibility.html": "visit-accessibility/index.html",
+  "template-whats-on.html": "whats-on/index.html"
+}

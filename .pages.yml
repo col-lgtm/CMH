@@ -1,0 +1,249 @@
+media:
+  input: media
+  output: /assets
+content:
+  - name: index
+    label: "Homepage"
+    type: file
+    path: page-index.json
+    fields:
+      - name: headline
+        label: Headline
+        type: string
+      - name: emphasis
+        label: Highlighted word
+        type: string
+      - name: headline_end
+        label: Headline ending
+        type: string
+      - name: intro
+        label: Intro
+        type: text
+      - name: photo
+        label: Hero photo
+        type: image
+      - name: photo_alt
+        label: Photo description
+        type: string
+  - name: birthday-venue-chorley
+    label: "Birthday venue chorley"
+    type: file
+    path: page-birthday-venue-chorley.json
+    fields:
+      - name: headline
+        label: Headline
+        type: string
+      - name: intro
+        label: Intro
+        type: text
+      - name: photo
+        label: Hero photo
+        type: image
+      - name: photo_alt
+        label: Photo description
+        type: string
+  - name: celebrations
+    label: "Celebrations"
+    type: file
+    path: page-celebrations.json
+    fields:
+      - name: headline
+        label: Headline
+        type: string
+      - name: intro
+        label: Intro
+        type: text
+      - name: photo
+        label: Hero photo
+        type: image
+      - name: photo_alt
+        label: Photo description
+        type: string
+  - name: engagement-party-venue-chorley
+    label: "Engagement party venue chorley"
+    type: file
+    path: page-engagement-party-venue-chorley.json
+    fields:
+      - name: headline
+        label: Headline
+        type: string
+      - name: intro
+        label: Intro
+        type: text
+      - name: photo
+        label: Hero photo
+        type: image
+      - name: photo_alt
+        label: Photo description
+        type: string
+  - name: freemasonry
+    label: "About Freemasonry"
+    type: file
+    path: page-freemasonry.json
+    fields:
+      - name: headline
+        label: Headline
+        type: string
+      - name: intro
+        label: Intro
+        type: text
+  - name: function-room-hire-chorley
+    label: "Function room hire chorley"
+    type: file
+    path: page-function-room-hire-chorley.json
+    fields:
+      - name: headline
+        label: Headline
+        type: string
+      - name: intro
+        label: Intro
+        type: text
+      - name: photo
+        label: Hero photo
+        type: image
+      - name: photo_alt
+        label: Photo description
+        type: string
+  - name: gallery
+    label: "Gallery"
+    type: file
+    path: page-gallery.json
+    fields:
+      - name: headline
+        label: Headline
+        type: string
+      - name: intro
+        label: Intro
+        type: text
+      - name: photo
+        label: Hero photo
+        type: image
+      - name: photo_alt
+        label: Photo description
+        type: string
+  - name: meeting-room-hire-chorley
+    label: "Meeting room hire chorley"
+    type: file
+    path: page-meeting-room-hire-chorley.json
+    fields:
+      - name: headline
+        label: Headline
+        type: string
+      - name: intro
+        label: Intro
+        type: text
+      - name: photo
+        label: Hero photo
+        type: image
+      - name: photo_alt
+        label: Photo description
+        type: string
+  - name: meetings
+    label: "Meetings"
+    type: file
+    path: page-meetings.json
+    fields:
+      - name: headline
+        label: Headline
+        type: string
+      - name: intro
+        label: Intro
+        type: text
+      - name: photo
+        label: Hero photo
+        type: image
+      - name: photo_alt
+        label: Photo description
+        type: string
+  - name: party-venue-chorley
+    label: "Party venue chorley"
+    type: file
+    path: page-party-venue-chorley.json
+    fields:
+      - name: headline
+        label: Headline
+        type: string
+      - name: intro
+        label: Intro
+        type: text
+      - name: photo
+        label: Hero photo
+        type: image
+      - name: photo_alt
+        label: Photo description
+        type: string
+  - name: venue-hire
+    label: "Venue hire"
+    type: file
+    path: page-venue-hire.json
+    fields:
+      - name: headline
+        label: Headline
+        type: string
+      - name: intro
+        label: Intro
+        type: text
+      - name: photo
+        label: Hero photo
+        type: image
+      - name: photo_alt
+        label: Photo description
+        type: string
+  - name: visit-accessibility
+    label: "Visit and accessibility"
+    type: file
+    path: page-visit-accessibility.json
+    fields:
+      - name: headline
+        label: Headline
+        type: string
+      - name: intro
+        label: Intro
+        type: text
+      - name: photo
+        label: Hero photo
+        type: image
+      - name: photo_alt
+        label: Photo description
+        type: string
+  - name: whats-on
+    label: "What’s on"
+    type: file
+    path: page-whats-on.json
+    fields:
+      - name: headline
+        label: Headline
+        type: string
+      - name: intro
+        label: Intro
+        type: text
+      - name: photo
+        label: Hero photo
+        type: image
+      - name: photo_alt
+        label: Photo description
+        type: string
+  - name: events
+    label: Public events
+    type: collection
+    path: events
+    format: json
+    filename: "{primary}.json"
+    fields:
+      - name: title
+        label: Event name
+        type: string
+        required: true
+      - name: date
+        label: Date
+        type: date
+        options:
+          time: false
+          format: yyyy-MM-dd
+        required: true
+      - name: details
+        label: Event details
+        type: text
+      - name: tickets
+        label: Ticket link
+        type: string

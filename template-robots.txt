@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://cunliffe-hall-chorley.fenicro.chatgpt.site/sitemap.xml
+
