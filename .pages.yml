@@ -102,6 +102,43 @@ content:
         label: "Facebook page link"
         type: string
         required: true
+  - name: reviews
+    label: "Google reviews"
+    type: file
+    path: reviews.json
+    fields:
+      - name: rating
+        label: "Google rating"
+        type: string
+        description: "Copy it from the hall's Google page, such as 4.5. Update the date below as well."
+      - name: count
+        label: "Number of Google reviews"
+        type: string
+      - name: checked
+        label: "Month you checked"
+        type: string
+        description: "For example: December 2026"
+      - name: reviews
+        label: "Quotes"
+        type: object
+        description: "Copy the words exactly as the guest wrote them, and keep them short."
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{fields.event}"
+        fields:
+          - name: quote
+            label: "Quote"
+            type: string
+            required: true
+          - name: event
+            label: "Type of event"
+            type: string
+            required: true
+          - name: page
+            label: "Also show on this page"
+            type: string
+            description: "Optional. The page's web address, such as weddings or birthday-venue-chorley."
   - name: lodges
     label: "Lodges that meet here"
     type: file

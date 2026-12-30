@@ -86,6 +86,17 @@ const eventSchema = () => JSON.stringify(upcoming.map(event => ({
   location: { '@type': 'Place', name: 'Cunliffe Hall', address: 'Cunliffe Street, Chorley, Lancashire PR7 2BE' },
 }))).replaceAll('<', '\\u003c');
 const gallery = (await loadJson('gallery.json')).photos || [];
+const reviews = await loadJson('reviews.json');
+const googleListing = 'https://www.google.com/maps/search/?api=1&amp;query=Cunliffe+Hall+Chorley&amp;query_place_id=ChIJF9K3eUQMe0gRIAxw3Kg5YYc';
+// Every quote shows on the homepage. A page named in a review shows that review only.
+function reviewsHtml(key) {
+  const chosen = (reviews.reviews || []).filter(item => item.quote?.trim() && (key === 'index' || item.page === key));
+  if (!chosen.length) return '';
+  const rating = reviews.rating && reviews.count
+    ? `<p class="lead">Rated ${escapeHtml(reviews.rating)} out of 5 from ${escapeHtml(reviews.count)} Google reviews${reviews.checked ? ` (${escapeHtml(reviews.checked)})` : ''}.</p>` : '';
+  return `<section class="section${key === 'index' ? ' tint' : ''}"><div class="container"><div class="section-title"><h2>What people say</h2>${rating}</div><div class="cards">${chosen.map(item =>
+    `<figure class="review"><blockquote>“${escapeHtml(item.quote.trim())}”</blockquote><figcaption>${escapeHtml(item.event || '')}<span>From a Google review</span></figcaption></figure>`).join('')}</div><a class="text-link" href="${googleListing}" rel="noopener">Read all the reviews on Google</a></div></section>`;
+}
 const lodges = (await loadJson('lodges.json')).lodges || [];
 const galleryHtml = gallery.filter(item => cleanPhoto(item.photo, '')).map(item =>
   `<figure class="gallery-item"><img src="${escapeHtml(item.photo)}" alt="${escapeHtml(item.alt || item.caption || '')}"${sizeAttributes(item.photo)} loading="lazy"><figcaption>${escapeHtml(item.caption || '')}</figcaption></figure>`).join('');
@@ -114,7 +125,8 @@ for (const file of contentFiles) {
     ? `<div class="events">${upcoming.map(renderEvent).join('')}</div><div class="no-events" hidden>${empty}</div><script type="application/ld+json">${eventSchema()}</script>`
     : empty)
     .replace('<!-- gallery -->', () => galleryHtml)
-    .replace('<!-- lodges -->', () => lodgesHtml);
+    .replace('<!-- lodges -->', () => lodgesHtml)
+    .replace('<!-- reviews -->', () => reviewsHtml(key));
   await writeFile(pagePath, page);
 }
 

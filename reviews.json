@@ -1,0 +1,22 @@
+{
+  "rating": "4.5",
+  "count": "86",
+  "checked": "December 2026",
+  "reviews": [
+    {
+      "quote": "Wonderful venue and such lovely staff. Would highly recommend for any event.",
+      "event": "Birthday party",
+      "page": "birthday-venue-chorley"
+    },
+    {
+      "quote": "The venue itself is truly beautiful",
+      "event": "Wedding ceremony and party",
+      "page": "weddings"
+    },
+    {
+      "quote": "… well stocked bar and a great stage space",
+      "event": "Entertainer at an 18th and 21st party",
+      "page": "party-venue-chorley"
+    }
+  ]
+}
