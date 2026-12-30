@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://cunliffe-hall-chorley.fenicro.chatgpt.site/sitemap.xml
-
+Sitemap: https://cunliffe-hall-chorley.pages.dev/sitemap.xml

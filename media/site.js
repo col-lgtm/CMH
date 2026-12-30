@@ -1,75 +1,84 @@
-const pages = [
-  ["Venue hire","/venue-hire/"],
-  ["Celebrations","/celebrations/"],
-  ["Meetings","/meetings/"],
-  ["What’s on","/whats-on/"],
-  ["Gallery","/gallery/"],
-  ["Visit","/visit-accessibility/"],
-  ["Freemasonry","/freemasonry/"]
-];
-const path = window.location.pathname;
-const active = href => path.startsWith(href) ? ' aria-current="page"' : '';
-const header = `
-  <a class="skip-link" href="#main">Skip to main content</a>
-  <header class="site-header">
-    <div class="container header-bar">
-      <a class="brand" href="/" aria-label="Cunliffe Hall home">
-        <img class="brand-mark-image" src="/assets/header-monogram.svg" alt="" width="54" height="54" aria-hidden="true">
-        <span class="brand-copy"><span class="brand-name">Cunliffe Hall</span><span class="brand-place">Chorley, Lancashire</span></span>
-      </a>
-      <nav class="desktop-nav" aria-label="Main navigation">
-        ${pages.map(([label,href]) => `<a href="${href}"${active(href)}>${label}</a>`).join('')}
-        <a class="btn btn-primary" href="/enquire/">Check a date</a>
-      </nav>
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span></button>
-    </div>
-  </header>
-  <div class="mobile-menu" id="mobile-menu">
-    <nav aria-label="Mobile navigation">
-      ${pages.map(([label,href]) => `<a href="${href}"${active(href)}>${label}</a>`).join('')}
-      <a class="btn btn-primary" href="/enquire/">Check a date</a>
-    </nav>
-  </div>`;
-const footer = `
-  <section class="cta-band">
-    <div class="container cta-grid">
-      <h2>Let’s find the right space for your date.</h2>
-      <div class="cta-actions"><a class="btn btn-light" href="/enquire/">Make an enquiry</a><a class="btn btn-outline" href="tel:+441257270940">Call 01257 270940</a></div>
-    </div>
-  </section>
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-brand"><a class="brand" href="/" aria-label="Cunliffe Hall home"><img class="brand-mark-image" src="/assets/cunliffe-hall-masonic-logo.png" alt="" width="54" height="54" aria-hidden="true"><span class="brand-copy"><span class="brand-name">Cunliffe Hall</span><span class="brand-place">Chorley</span></span></a><p>A characterful town-centre venue for celebrations, meetings and live events.</p></div>
-        <div><div class="footer-title">Plan</div><div class="footer-links"><a href="/venue-hire/">Venue hire</a><a href="/celebrations/">Celebrations</a><a href="/meetings/">Meetings</a><a href="/enquire/">Enquire</a></div></div>
-        <div><div class="footer-title">Explore</div><div class="footer-links"><a href="/whats-on/">What’s on</a><a href="/gallery/">Gallery</a><a href="/visit-accessibility/">Visit & accessibility</a><a href="/freemasonry/">About Freemasonry</a><a href="/privacy/">Privacy</a></div></div>
-        <div><div class="footer-title">Contact</div><div class="footer-links"><a href="tel:+441257270940">01257 270940</a><span>Cunliffe Street<br>Chorley PR7 2BE</span><a href="https://www.facebook.com/CunliffeHallChorley/" target="_blank" rel="noopener">Facebook ↗</a></div></div>
-      </div>
-      <div class="footer-bottom"><span>© <span data-year></span> Cunliffe Hall. All rights reserved.</span><span>Cunliffe Hall is also home to Chorley Masonic Hall.</span></div>
-    </div>
-  </footer>`;
-document.querySelector('[data-site-header]')?.insertAdjacentHTML('afterbegin',header);
-document.querySelector('[data-site-footer]')?.insertAdjacentHTML('afterbegin',footer);
-document.querySelectorAll('[data-year]').forEach(el => el.textContent = new Date().getFullYear());
-const siteHeader=document.querySelector('.site-header');
-const setHeaderState=()=>siteHeader?.classList.toggle('scrolled',window.scrollY>24);
-setHeaderState();
-window.addEventListener('scroll',setHeaderState,{passive:true});
-const toggle=document.querySelector('.menu-toggle');
-const mobile=document.querySelector('.mobile-menu');
-toggle?.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')==='true';toggle.setAttribute('aria-expanded',String(!open));mobile?.classList.toggle('open',!open);document.body.classList.toggle('menu-open',!open)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mobile?.classList.contains('open')){mobile.classList.remove('open');document.body.classList.remove('menu-open');toggle?.setAttribute('aria-expanded','false');toggle?.focus()}});
-const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}),{threshold:.12});
-document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
-const enquiryForm=document.querySelector('#enquiry-form');
-enquiryForm?.addEventListener('submit',e=>{
-  e.preventDefault();
-  if(!enquiryForm.reportValidity()) return;
-  const data=new FormData(enquiryForm);
-  const lines=[...data.entries()].map(([key,value])=>`${key}: ${value}`);
-  const subject=encodeURIComponent(`Cunliffe Hall enquiry — ${data.get('occasion')||'venue hire'}`);
-  const body=encodeURIComponent(lines.join('\n'));
-  const status=document.querySelector('.form-status');
-  if(status){status.classList.add('show');status.textContent='Your enquiry has been prepared. Your email app will open so you can choose where to send it.'}
-  window.location.href=`mailto:?subject=${subject}&body=${body}`;
-});
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+
+  // Menu
+  const toggle = $('.menu-toggle'), nav = $('.main-nav');
+  const setMenu = open => {
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = open ? 'Close' : 'Menu';
+    nav.classList.toggle('open', open);
+  };
+  toggle?.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && nav?.classList.contains('open')) { setMenu(false); toggle.focus(); }
+  });
+
+  // Freemasonry hero: walk up to the hall, open the doors, step inside
+  const hero = $('.door-hero');
+  if (hero && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('motion');
+    const facade = $('.facade'), copy = $('.door-copy'), room = $('.door-room'), img = $('.door-room img');
+    const l = $('.leaf-l'), r = $('.leaf-r'), line = $('.door-room p');
+    const clamp = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)));
+    const ease = t => t * t * (3 - 2 * t);
+    let queued = false;
+    const draw = () => {
+      queued = false;
+      const p = clamp(-hero.getBoundingClientRect().top, 0, hero.offsetHeight - innerHeight);
+      const walk = clamp(p, 0, .62), open = ease(clamp(p, .12, .5)), inside = ease(clamp(p, .46, .64));
+      facade.style.transform = `scale(${1 + 7 * walk ** 2.2})`;
+      l.style.transform = r.style.transform = `scaleX(${1 - .9 * open})`;
+      const c = 1 - clamp(p, .02, .2);
+      copy.style.opacity = c; copy.style.visibility = c ? 'visible' : 'hidden';
+      room.style.opacity = inside; room.style.visibility = inside ? 'visible' : 'hidden';
+      img.style.transform = `scale(${1.12 - .12 * clamp(p, .46, 1)})`;
+      line.style.opacity = clamp(p, .62, .74);
+    };
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+    addEventListener('scroll', queue, { passive: true }); addEventListener('resize', queue); draw();
+  }
+
+  // Home: change the lighting in the room
+  document.querySelectorAll('.lights button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.lights button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelectorAll('.light-hero .shot').forEach(s => {
+      const on = s.dataset.light === b.dataset.light;
+      if (on && s.dataset.src) { s.srcset = s.dataset.srcset; s.src = s.dataset.src; delete s.dataset.src; }
+      s.classList.toggle('on', on);
+    });
+  }));
+
+  // Enquiry: write the message for them
+  const form = $('.builder');
+  if (form) {
+    const out = form.elements.message, status = $('[role=status]', form);
+    let edited = false;
+    const write = () => {
+      if (edited) return;
+      const f = form.elements, d = f.date.value && new Date(f.date.value + 'T12:00');
+      const when = d ? d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '[date]';
+      out.value = `Hello, is Cunliffe Hall available on ${when}? It's for ${f.occasion.value.toLowerCase()}, with around ${f.guests.value || '[number]'} guests.` +
+        (f.notes.value ? ` ${f.notes.value.trim()}` : '') + ` Could you let me know which room would suit and what it would cost? Thank you${f.name.value ? ', ' + f.name.value.trim() : ''}.`;
+    };
+    form.addEventListener('input', e => { if (e.target === out) edited = true; else write(); });
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (form.dataset.recipient) {
+        location.href = `mailto:${encodeURI(form.dataset.recipient)}?subject=${encodeURIComponent('Venue enquiry')}&body=${encodeURIComponent(out.value)}`;
+        status.textContent = 'Now press send in your email app.';
+        return;
+      }
+      try { await navigator.clipboard.writeText(out.value); status.textContent = 'Copied. Paste it into a Facebook message to the hall.'; }
+      catch { out.focus(); out.select(); status.textContent = 'Press and hold the message to copy it.'; }
+    });
+    write();
+  }
+
+  // Hide events that have passed since the site was last published
+  const list = $('.events');
+  if (list) {
+    const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/London' }).format(new Date());
+    list.querySelectorAll('.event').forEach(e => { if (e.dataset.date < today) e.remove(); });
+    if (!list.children.length) $('.no-events').hidden = false;
+  }
+})();

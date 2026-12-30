@@ -1,0 +1,52 @@
+{
+  "photos": [
+    {
+      "photo": "/assets/room-blue.webp",
+      "caption": "Dinner before the band, in blue"
+    },
+    {
+      "photo": "/assets/table-christmas.webp",
+      "caption": "Christmas dinner"
+    },
+    {
+      "photo": "/assets/room-purple.webp",
+      "caption": "The same room in purple"
+    },
+    {
+      "photo": "/assets/birthday-50.webp",
+      "caption": "A 50th birthday"
+    },
+    {
+      "photo": "/assets/table-setting.webp",
+      "caption": "Candles and folded napkins"
+    },
+    {
+      "photo": "/assets/wedding-cake.webp",
+      "caption": "The cake table"
+    },
+    {
+      "photo": "/assets/hall-04.webp",
+      "caption": "Room dressed for a celebration"
+    },
+    {
+      "photo": "/assets/hall-03.webp",
+      "caption": "A Cunliffe Hall wedding"
+    },
+    {
+      "photo": "/assets/hall-02.webp",
+      "caption": "The Cunliffe Street entrance"
+    },
+    {
+      "photo": "/assets/hall-01.webp",
+      "caption": "Live entertainment on the dance floor"
+    },
+    {
+      "photo": "/assets/hall-05.webp",
+      "caption": "The details make the day"
+    },
+    {
+      "photo": "/assets/hall-06.webp",
+      "caption": "A live event night"
+    }
+  ]
+}

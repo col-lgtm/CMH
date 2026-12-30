@@ -1,249 +1,411 @@
+# This file sets up the editing screens at app.pagescms.org.
 media:
   input: media
   output: /assets
+  extensions: [jpg, jpeg, png, webp]
+  rename: safe
+  maxsize: 4MB
 content:
-  - name: index
-    label: "Homepage"
-    type: file
-    path: page-index.json
-    fields:
-      - name: headline
-        label: Headline
-        type: string
-      - name: emphasis
-        label: Highlighted word
-        type: string
-      - name: headline_end
-        label: Headline ending
-        type: string
-      - name: intro
-        label: Intro
-        type: text
-      - name: photo
-        label: Hero photo
-        type: image
-      - name: photo_alt
-        label: Photo description
-        type: string
-  - name: birthday-venue-chorley
-    label: "Birthday venue chorley"
-    type: file
-    path: page-birthday-venue-chorley.json
-    fields:
-      - name: headline
-        label: Headline
-        type: string
-      - name: intro
-        label: Intro
-        type: text
-      - name: photo
-        label: Hero photo
-        type: image
-      - name: photo_alt
-        label: Photo description
-        type: string
-  - name: celebrations
-    label: "Celebrations"
-    type: file
-    path: page-celebrations.json
-    fields:
-      - name: headline
-        label: Headline
-        type: string
-      - name: intro
-        label: Intro
-        type: text
-      - name: photo
-        label: Hero photo
-        type: image
-      - name: photo_alt
-        label: Photo description
-        type: string
-  - name: engagement-party-venue-chorley
-    label: "Engagement party venue chorley"
-    type: file
-    path: page-engagement-party-venue-chorley.json
-    fields:
-      - name: headline
-        label: Headline
-        type: string
-      - name: intro
-        label: Intro
-        type: text
-      - name: photo
-        label: Hero photo
-        type: image
-      - name: photo_alt
-        label: Photo description
-        type: string
-  - name: freemasonry
-    label: "About Freemasonry"
-    type: file
-    path: page-freemasonry.json
-    fields:
-      - name: headline
-        label: Headline
-        type: string
-      - name: intro
-        label: Intro
-        type: text
-  - name: function-room-hire-chorley
-    label: "Function room hire chorley"
-    type: file
-    path: page-function-room-hire-chorley.json
-    fields:
-      - name: headline
-        label: Headline
-        type: string
-      - name: intro
-        label: Intro
-        type: text
-      - name: photo
-        label: Hero photo
-        type: image
-      - name: photo_alt
-        label: Photo description
-        type: string
-  - name: gallery
-    label: "Gallery"
-    type: file
-    path: page-gallery.json
-    fields:
-      - name: headline
-        label: Headline
-        type: string
-      - name: intro
-        label: Intro
-        type: text
-      - name: photo
-        label: Hero photo
-        type: image
-      - name: photo_alt
-        label: Photo description
-        type: string
-  - name: meeting-room-hire-chorley
-    label: "Meeting room hire chorley"
-    type: file
-    path: page-meeting-room-hire-chorley.json
-    fields:
-      - name: headline
-        label: Headline
-        type: string
-      - name: intro
-        label: Intro
-        type: text
-      - name: photo
-        label: Hero photo
-        type: image
-      - name: photo_alt
-        label: Photo description
-        type: string
-  - name: meetings
-    label: "Meetings"
-    type: file
-    path: page-meetings.json
-    fields:
-      - name: headline
-        label: Headline
-        type: string
-      - name: intro
-        label: Intro
-        type: text
-      - name: photo
-        label: Hero photo
-        type: image
-      - name: photo_alt
-        label: Photo description
-        type: string
-  - name: party-venue-chorley
-    label: "Party venue chorley"
-    type: file
-    path: page-party-venue-chorley.json
-    fields:
-      - name: headline
-        label: Headline
-        type: string
-      - name: intro
-        label: Intro
-        type: text
-      - name: photo
-        label: Hero photo
-        type: image
-      - name: photo_alt
-        label: Photo description
-        type: string
-  - name: venue-hire
-    label: "Venue hire"
-    type: file
-    path: page-venue-hire.json
-    fields:
-      - name: headline
-        label: Headline
-        type: string
-      - name: intro
-        label: Intro
-        type: text
-      - name: photo
-        label: Hero photo
-        type: image
-      - name: photo_alt
-        label: Photo description
-        type: string
-  - name: visit-accessibility
-    label: "Visit and accessibility"
-    type: file
-    path: page-visit-accessibility.json
-    fields:
-      - name: headline
-        label: Headline
-        type: string
-      - name: intro
-        label: Intro
-        type: text
-      - name: photo
-        label: Hero photo
-        type: image
-      - name: photo_alt
-        label: Photo description
-        type: string
-  - name: whats-on
-    label: "What’s on"
-    type: file
-    path: page-whats-on.json
-    fields:
-      - name: headline
-        label: Headline
-        type: string
-      - name: intro
-        label: Intro
-        type: text
-      - name: photo
-        label: Hero photo
-        type: image
-      - name: photo_alt
-        label: Photo description
-        type: string
   - name: events
-    label: Public events
+    label: "What’s on"
     type: collection
     path: events
     format: json
     filename: "{primary}.json"
+    view:
+      fields: [title, date]
+      primary: title
+      sort: [date]
+      default:
+        sort: date
+        order: asc
     fields:
       - name: title
-        label: Event name
+        label: "Event name"
         type: string
         required: true
       - name: date
-        label: Date
+        label: "Date"
         type: date
+        description: "The event drops off the website by itself the day after."
+        required: true
         options:
           time: false
           format: yyyy-MM-dd
-        required: true
-      - name: details
-        label: Event details
-        type: text
-      - name: tickets
-        label: Ticket link
+      - name: time
+        label: "Time"
         type: string
+        description: "For example: Doors 7pm, band 8pm"
+      - name: price
+        label: "Price"
+        type: string
+        description: "For example: £10, or Free"
+      - name: details
+        label: "About the event"
+        type: text
+        description: "Two or three sentences is plenty."
+      - name: photo
+        label: "Photo or poster"
+        type: image
+        description: "Optional. Landscape photos look best. JPG, PNG or WebP, up to 4 MB. Smaller files load faster on phones."
+      - name: tickets
+        label: "Ticket link"
+        type: string
+        description: "Paste the full link, starting https://. Leave blank if there are no online tickets."
+  - name: gallery
+    label: "Gallery photos"
+    type: file
+    path: gallery.json
+    fields:
+      - name: photos
+        label: "Photos"
+        type: object
+        description: "Drag to change the order. Only add photos the hall may use, and ask anyone who can be recognised."
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{fields.caption}"
+        fields:
+          - name: photo
+            label: "Photo"
+            type: image
+            description: "Landscape photos look best. JPG, PNG or WebP, up to 4 MB. Smaller files load faster on phones."
+            required: true
+          - name: caption
+            label: "Caption"
+            type: string
+            description: "A few words, such as: Christmas dinner"
+            required: true
+  - name: details
+    label: "Phone, email and notices"
+    type: file
+    path: details.json
+    fields:
+      - name: notice
+        label: "Notice at the top of every page"
+        type: string
+        description: "For example: The office is closed until 4 January. Leave blank for no notice."
+      - name: phone
+        label: "Phone number"
+        type: string
+        description: "Changes everywhere on the site at once."
+        required: true
+      - name: booking_email
+        label: "Booking email"
+        type: string
+        description: "When filled in, the enquiry page writes an email to this address. Anyone can see it."
+      - name: facebook
+        label: "Facebook page link"
+        type: string
+        required: true
+  - name: lodges
+    label: "Lodges that meet here"
+    type: file
+    path: lodges.json
+    fields:
+      - name: lodges
+        label: "Lodges"
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{fields.name}"
+        fields:
+          - name: name
+            label: "Lodge name"
+            type: string
+            required: true
+          - name: number
+            label: "Lodge number"
+            type: string
+            description: "Just the number, such as 730"
+            required: true
+  - name: main_pages
+    label: "Main pages"
+    type: group
+    items:
+      - name: index
+        label: "Home"
+        type: file
+        path: page-index.json
+        fields:
+          - name: headline
+            label: "Big heading"
+            type: string
+            required: true
+          - name: intro
+            label: "Opening sentence"
+            type: text
+            description: "One or two short sentences."
+            required: true
+          - name: photo
+            label: "Main photo"
+            type: image
+            description: "Landscape photos look best. JPG, PNG or WebP, up to 4 MB. Smaller files load faster on phones."
+          - name: photo_alt
+            label: "What the photo shows"
+            type: string
+            description: "One plain sentence on what the photo shows. It is read aloud to blind visitors and used by Google."
+      - name: venue-hire
+        label: "Rooms"
+        type: file
+        path: page-venue-hire.json
+        fields:
+          - name: headline
+            label: "Big heading"
+            type: string
+            required: true
+          - name: intro
+            label: "Opening sentence"
+            type: text
+            description: "One or two short sentences."
+            required: true
+          - name: photo
+            label: "Main photo"
+            type: image
+            description: "Landscape photos look best. JPG, PNG or WebP, up to 4 MB. Smaller files load faster on phones."
+          - name: photo_alt
+            label: "What the photo shows"
+            type: string
+            description: "One plain sentence on what the photo shows. It is read aloud to blind visitors and used by Google."
+      - name: celebrations
+        label: "Celebrations"
+        type: file
+        path: page-celebrations.json
+        fields:
+          - name: headline
+            label: "Big heading"
+            type: string
+            required: true
+          - name: intro
+            label: "Opening sentence"
+            type: text
+            description: "One or two short sentences."
+            required: true
+          - name: photo
+            label: "Main photo"
+            type: image
+            description: "Landscape photos look best. JPG, PNG or WebP, up to 4 MB. Smaller files load faster on phones."
+          - name: photo_alt
+            label: "What the photo shows"
+            type: string
+            description: "One plain sentence on what the photo shows. It is read aloud to blind visitors and used by Google."
+      - name: meetings
+        label: "Meetings"
+        type: file
+        path: page-meetings.json
+        fields:
+          - name: headline
+            label: "Big heading"
+            type: string
+            required: true
+          - name: intro
+            label: "Opening sentence"
+            type: text
+            description: "One or two short sentences."
+            required: true
+          - name: photo
+            label: "Main photo"
+            type: image
+            description: "Landscape photos look best. JPG, PNG or WebP, up to 4 MB. Smaller files load faster on phones."
+          - name: photo_alt
+            label: "What the photo shows"
+            type: string
+            description: "One plain sentence on what the photo shows. It is read aloud to blind visitors and used by Google."
+      - name: whats-on
+        label: "What’s on (page heading)"
+        type: file
+        path: page-whats-on.json
+        fields:
+          - name: headline
+            label: "Big heading"
+            type: string
+            required: true
+          - name: intro
+            label: "Opening sentence"
+            type: text
+            description: "One or two short sentences."
+            required: true
+          - name: photo
+            label: "Main photo"
+            type: image
+            description: "Landscape photos look best. JPG, PNG or WebP, up to 4 MB. Smaller files load faster on phones."
+          - name: photo_alt
+            label: "What the photo shows"
+            type: string
+            description: "One plain sentence on what the photo shows. It is read aloud to blind visitors and used by Google."
+      - name: gallery_page
+        label: "Gallery (page heading)"
+        type: file
+        path: page-gallery.json
+        fields:
+          - name: headline
+            label: "Big heading"
+            type: string
+            required: true
+          - name: intro
+            label: "Opening sentence"
+            type: text
+            description: "One or two short sentences."
+            required: true
+          - name: photo
+            label: "Main photo"
+            type: image
+            description: "Landscape photos look best. JPG, PNG or WebP, up to 4 MB. Smaller files load faster on phones."
+          - name: photo_alt
+            label: "What the photo shows"
+            type: string
+            description: "One plain sentence on what the photo shows. It is read aloud to blind visitors and used by Google."
+      - name: visit-accessibility
+        label: "Visit and access"
+        type: file
+        path: page-visit-accessibility.json
+        fields:
+          - name: headline
+            label: "Big heading"
+            type: string
+            required: true
+          - name: intro
+            label: "Opening sentence"
+            type: text
+            description: "One or two short sentences."
+            required: true
+          - name: photo
+            label: "Main photo"
+            type: image
+            description: "Landscape photos look best. JPG, PNG or WebP, up to 4 MB. Smaller files load faster on phones."
+          - name: photo_alt
+            label: "What the photo shows"
+            type: string
+            description: "One plain sentence on what the photo shows. It is read aloud to blind visitors and used by Google."
+      - name: freemasonry
+        label: "Freemasonry"
+        type: file
+        path: page-freemasonry.json
+        fields:
+          - name: headline
+            label: "Big heading"
+            type: string
+            required: true
+          - name: intro
+            label: "Opening sentence"
+            type: text
+            description: "One or two short sentences."
+            required: true
+  - name: search_pages
+    label: "Pages for Google searches"
+    type: group
+    items:
+      - name: birthday-venue-chorley
+        label: "Birthday parties"
+        type: file
+        path: page-birthday-venue-chorley.json
+        fields:
+          - name: headline
+            label: "Big heading"
+            type: string
+            required: true
+          - name: intro
+            label: "Opening sentence"
+            type: text
+            description: "One or two short sentences."
+            required: true
+          - name: photo
+            label: "Main photo"
+            type: image
+            description: "Landscape photos look best. JPG, PNG or WebP, up to 4 MB. Smaller files load faster on phones."
+          - name: photo_alt
+            label: "What the photo shows"
+            type: string
+            description: "One plain sentence on what the photo shows. It is read aloud to blind visitors and used by Google."
+      - name: engagement-party-venue-chorley
+        label: "Engagement parties"
+        type: file
+        path: page-engagement-party-venue-chorley.json
+        fields:
+          - name: headline
+            label: "Big heading"
+            type: string
+            required: true
+          - name: intro
+            label: "Opening sentence"
+            type: text
+            description: "One or two short sentences."
+            required: true
+          - name: photo
+            label: "Main photo"
+            type: image
+            description: "Landscape photos look best. JPG, PNG or WebP, up to 4 MB. Smaller files load faster on phones."
+          - name: photo_alt
+            label: "What the photo shows"
+            type: string
+            description: "One plain sentence on what the photo shows. It is read aloud to blind visitors and used by Google."
+      - name: party-venue-chorley
+        label: "Party venue"
+        type: file
+        path: page-party-venue-chorley.json
+        fields:
+          - name: headline
+            label: "Big heading"
+            type: string
+            required: true
+          - name: intro
+            label: "Opening sentence"
+            type: text
+            description: "One or two short sentences."
+            required: true
+          - name: photo
+            label: "Main photo"
+            type: image
+            description: "Landscape photos look best. JPG, PNG or WebP, up to 4 MB. Smaller files load faster on phones."
+          - name: photo_alt
+            label: "What the photo shows"
+            type: string
+            description: "One plain sentence on what the photo shows. It is read aloud to blind visitors and used by Google."
+      - name: function-room-hire-chorley
+        label: "Function room hire"
+        type: file
+        path: page-function-room-hire-chorley.json
+        fields:
+          - name: headline
+            label: "Big heading"
+            type: string
+            required: true
+          - name: intro
+            label: "Opening sentence"
+            type: text
+            description: "One or two short sentences."
+            required: true
+          - name: photo
+            label: "Main photo"
+            type: image
+            description: "Landscape photos look best. JPG, PNG or WebP, up to 4 MB. Smaller files load faster on phones."
+          - name: photo_alt
+            label: "What the photo shows"
+            type: string
+            description: "One plain sentence on what the photo shows. It is read aloud to blind visitors and used by Google."
+      - name: meeting-room-hire-chorley
+        label: "Meeting room hire"
+        type: file
+        path: page-meeting-room-hire-chorley.json
+        fields:
+          - name: headline
+            label: "Big heading"
+            type: string
+            required: true
+          - name: intro
+            label: "Opening sentence"
+            type: text
+            description: "One or two short sentences."
+            required: true
+          - name: photo
+            label: "Main photo"
+            type: image
+            description: "Landscape photos look best. JPG, PNG or WebP, up to 4 MB. Smaller files load faster on phones."
+          - name: photo_alt
+            label: "What the photo shows"
+            type: string
+            description: "One plain sentence on what the photo shows. It is read aloud to blind visitors and used by Google."
+settings:
+  content:
+    merge: true

@@ -1,16 +1,18 @@
 import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-const originalOrigin = 'https://cunliffe-hall-chorley.fenicro.chatgpt.site';
-const siteOrigin = new URL(process.env.SITE_ORIGIN || process.env.CF_PAGES_URL || originalOrigin);
+const originalOrigin = 'https://cunliffe-hall-chorley.pages.dev';
+const siteOrigin = new URL(process.env.SITE_ORIGIN || originalOrigin);
 if (siteOrigin.protocol !== 'https:' || siteOrigin.href !== siteOrigin.origin + '/') {
   throw new Error('SITE_ORIGIN must be an HTTPS origin without a path.');
 }
 const allowIndexing = process.env.SITE_INDEXABLE === 'true' &&
-  Boolean(process.env.SITE_ORIGIN) && siteOrigin.hostname !== new URL(originalOrigin).hostname;
-const bookingEmail = process.env.BOOKING_EMAIL?.trim() || '';
+  Boolean(process.env.SITE_ORIGIN);
+const details = JSON.parse(await readFile('details.json', 'utf8'));
+let bookingEmail = (details.booking_email || process.env.BOOKING_EMAIL || '').trim();
 if (bookingEmail && !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(bookingEmail)) {
-  throw new Error('BOOKING_EMAIL must be one email address.');
+  console.warn(`Ignored booking email "${bookingEmail}": it is not a valid address.`);
+  bookingEmail = '';
 }
 
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, character =>
@@ -21,31 +23,54 @@ const dateFormat = new Intl.DateTimeFormat('en-GB', {
   dateStyle: 'long',
   timeZone: 'UTC',
 });
+const cleanPhoto = (photo, fallback) =>
+  typeof photo === 'string' && photo.startsWith('/assets/') && !photo.includes('..') ? photo : fallback;
+const cleanLink = (link) => {
+  try {
+    const url = new URL((link || '').trim());
+    return ['https:', 'http:'].includes(url.protocol) ? url.href : '';
+  } catch { return ''; }
+};
+
+// One bad listing is skipped with a warning, so it never stops the site publishing.
 const eventFiles = (await readdir('events')).filter(name => name.endsWith('.json'));
-const events = await Promise.all(eventFiles.map(name => loadJson(join('events', name))));
+const events = [];
+for (const name of eventFiles) {
+  try {
+    const event = await loadJson(join('events', name));
+    if (!event.title?.trim() || !/^\d{4}-\d{2}-\d{2}/.test(event.date) || Number.isNaN(Date.parse(event.date))) {
+      throw new Error('it needs a name and a valid date');
+    }
+    events.push(event);
+  } catch (error) { console.warn(`Skipped event ${name}: ${error.message}`); }
+}
 const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/London' }).format(new Date());
-const upcoming = events.filter(event => {
-  if (!/^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(event.date) ||
-      Number.isNaN(Date.parse(event.date)) || !event.title?.trim()) {
-    throw new Error('Every event needs a title and a valid date.');
-  }
-  return event.date.slice(0, 10) >= today;
-}).sort((a, b) => a.date.localeCompare(b.date));
+const upcoming = events.filter(event => event.date.slice(0, 10) >= today)
+  .sort((a, b) => a.date.localeCompare(b.date));
 
 function renderEvent(event) {
   const date = event.date.slice(0, 10);
-  let ticketLink = '';
-  if (event.tickets?.trim()) {
-    const tickets = new URL(event.tickets.trim());
-    if (!['https:', 'http:'].includes(tickets.protocol)) {
-      throw new Error('Event ticket links must use HTTP or HTTPS.');
-    }
-    ticketLink = `<a class="text-link" href="${escapeHtml(tickets.href)}">Tickets</a>`;
-  }
-  return `<article class="info-card reveal"><h3>${escapeHtml(event.title)}</h3>
-    <p><time datetime="${date}">${dateFormat.format(new Date(date))}</time></p>
-    <p>${escapeHtml(event.details || '')}</p>${ticketLink}</article>`;
+  const photo = cleanPhoto(event.photo, '');
+  const link = cleanLink(event.tickets);
+  const facts = [event.time, event.price].filter(Boolean).map(fact => `<span>${escapeHtml(fact)}</span>`).join('');
+  return `<article class="event" data-date="${date}">${photo ? `<img src="${escapeHtml(photo)}" alt="" loading="lazy">` : ''}
+    <div><p class="event-when"><time datetime="${date}">${dateFormat.format(new Date(date))}</time>${facts}</p>
+    <h3>${escapeHtml(event.title)}</h3><p>${escapeHtml(event.details || '')}</p>
+    ${link ? `<a class="btn btn-primary" href="${escapeHtml(link)}">Get tickets</a>` : ''}</div></article>`;
 }
+const eventSchema = () => JSON.stringify(upcoming.map(event => ({
+  '@context': 'https://schema.org', '@type': 'Event', name: event.title, startDate: event.date.slice(0, 10),
+  ...(event.details ? { description: event.details } : {}),
+  ...(cleanPhoto(event.photo, '') ? { image: originalOrigin + event.photo } : {}),
+  ...(cleanLink(event.tickets) ? { url: cleanLink(event.tickets) } : {}),
+  location: { '@type': 'Place', name: 'Cunliffe Hall', address: 'Cunliffe Street, Chorley, Lancashire PR7 2BE' },
+}))).replaceAll('<', '\\u003c');
+const gallery = (await loadJson('gallery.json')).photos || [];
+const lodges = (await loadJson('lodges.json')).lodges || [];
+const galleryHtml = gallery.filter(item => cleanPhoto(item.photo, '')).map(item =>
+  `<figure class="gallery-item"><img src="${escapeHtml(item.photo)}" alt="${escapeHtml(item.caption || '')}" loading="lazy"><figcaption>${escapeHtml(item.caption || '')}</figcaption></figure>`).join('');
+const lodgesHtml = lodges.filter(item => item.name).map(item =>
+  `<li>${escapeHtml(item.name)}<span>No. ${escapeHtml(item.number || '')}</span></li>`).join('');
 
 await mkdir('dist', { recursive: true });
 const templates = await loadJson('templates.json');
@@ -62,14 +87,14 @@ for (const file of contentFiles) {
   const fields = await loadJson(file);
   const template = await readFile(pagePath, 'utf8');
   const page = template.replace(/\{\{(\w+)\}\}/g, (token, name) => {
-    if (!Object.hasOwn(fields, name)) throw new Error(`Missing ${name} in ${file}`);
-    if (name === 'photo' && (!fields.photo.startsWith('/assets/') || fields.photo.includes('..'))) {
-      throw new Error(`Invalid photo path in ${file}`);
-    }
-    return escapeHtml(fields[name]);
+    if (name === 'photo') return escapeHtml(cleanPhoto(fields.photo, '/assets/room-blue.webp'));
+    if (!fields[name]) console.warn(`${file}: "${name}" is blank.`);
+    return escapeHtml(fields[name] || '');
   }).replace(/<!-- events -->([\s\S]*?)<!-- \/events -->/, (_, empty) => upcoming.length
-    ? `<div class="cards">${upcoming.map(renderEvent).join('')}</div>`
-    : empty);
+    ? `<div class="events">${upcoming.map(renderEvent).join('')}</div><div class="no-events" hidden>${empty}</div><script type="application/ld+json">${eventSchema()}</script>`
+    : empty)
+    .replace('<!-- gallery -->', () => galleryHtml)
+    .replace('<!-- lodges -->', () => lodgesHtml);
   await writeFile(pagePath, page);
 }
 
@@ -77,28 +102,25 @@ const enquiryPath = join('dist', 'enquire', 'index.html');
 let enquiry = await readFile(enquiryPath, 'utf8');
 if (bookingEmail) {
   enquiry = enquiry
-    .replace('id="enquiry-form"', `id="enquiry-form" data-recipient="${escapeHtml(bookingEmail)}"`)
-    .replace('This draft prepares the details in your email app. The venue’s chosen booking inbox must be connected before public launch.', 'This opens your email app with the enquiry addressed to the hall. Send the email from your app to complete the enquiry.');
-} else {
-  enquiry = enquiry.replace(/<form id="enquiry-form">[\s\S]*?<\/form>/,
-    '<p>Please call the hall or message us on Facebook to check availability.</p><p><a class="btn btn-primary" href="tel:+441257270940">Call 01257 270940</a></p>');
+    .replace('class="builder"', `class="builder" data-recipient="${escapeHtml(bookingEmail)}"`)
+    .replace('Copy message</button>', 'Email the hall</button>');
 }
 await writeFile(enquiryPath, enquiry);
 
-const scriptPath = join('dist', 'assets', 'site.js');
-const script = (await readFile(scriptPath, 'utf8'))
-  .replace("data.get('occasion')", "data.get('Occasion')")
-  .replace('Your enquiry has been prepared. Your email app will open so you can choose where to send it.',
-    'Your enquiry is ready. Send it from your email app to complete the enquiry.')
-  .replace('mailto:?subject=', 'mailto:${encodeURI(enquiryForm.dataset.recipient)}?subject=');
-await writeFile(scriptPath, script);
-
+const phone = (details.phone || '01257 270940').trim();
+const phoneLink = '+44' + phone.replace(/\D/g, '').replace(/^(44|0)/, '');
+const facebook = cleanLink(details.facebook) || 'https://www.facebook.com/CunliffeHallChorley/';
+const notice = details.notice?.trim() ? `<p class="notice-bar" role="status">${escapeHtml(details.notice.trim())}</p>` : '';
 for (const item of await readdir('dist', { recursive: true, withFileTypes: true })) {
   if (!item.isFile() || !/\.(html|xml|txt)$/.test(item.name)) continue;
   const path = join(item.parentPath, item.name);
   const original = await readFile(path, 'utf8');
-  const output = original.replaceAll(originalOrigin, siteOrigin.origin);
-  await writeFile(path, allowIndexing ? output : output.replace('<head>', '<head><meta name="robots" content="noindex">'));
+  const output = original.replaceAll(originalOrigin, siteOrigin.origin)
+    .replaceAll('https://www.facebook.com/CunliffeHallChorley/', () => escapeHtml(facebook))
+    .replaceAll('+441257270940', () => phoneLink).replaceAll('01257 270940', () => escapeHtml(phone))
+    .replace('<header class="site-header">', () => notice + '<header class="site-header">');
+  await writeFile(path, allowIndexing && !/dist\/(404\.html|privacy)/.test(path)
+    ? output.replace('content="noindex"', 'content="index,follow,max-image-preview:large"') : output);
 }
 
 await writeFile('dist/_headers', allowIndexing ? '' : '/*\n  X-Robots-Tag: noindex\n');

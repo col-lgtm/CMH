@@ -1,0 +1,24 @@
+{
+  "lodges": [
+    {
+      "name": "Astley and Ellesmere Lodge",
+      "number": "730"
+    },
+    {
+      "name": "Townley Parker Lodge",
+      "number": "1032"
+    },
+    {
+      "name": "Asshaw Lodge",
+      "number": "6849"
+    },
+    {
+      "name": "St George’s Lodge of Chorley",
+      "number": "7161"
+    },
+    {
+      "name": "Blainscough Lodge",
+      "number": "8532"
+    }
+  ]
+}

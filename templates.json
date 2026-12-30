@@ -17,5 +17,6 @@
   "template-sitemap.xml": "sitemap.xml",
   "template-venue-hire.html": "venue-hire/index.html",
   "template-visit-accessibility.html": "visit-accessibility/index.html",
-  "template-whats-on.html": "whats-on/index.html"
+  "template-whats-on.html": "whats-on/index.html",
+  "template-llms.txt": "llms.txt"
 }

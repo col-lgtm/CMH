@@ -10,8 +10,16 @@ Preview builds include noindex directives. Verify the preview before attaching t
 
 The enquiry page uses the hall's existing phone and Facebook contact until `BOOKING_EMAIL` is set to its confirmed booking inbox. With that variable set, the form prepares an email in the visitor's email app.
 
-## Committee editing
+## Editing the website
 
-Sign in at https://app.pagescms.org/ with a GitHub account that can manage the repository and install Pages CMS on that repository. The configuration is in `.pages.yml`. Editors can change page introductions, hero photos and public event listings. Invite editors by email from Collaborators. Saving on the main branch will trigger a Cloudflare build.
+Sign in at https://app.pagescms.org/ and open this repository. Press Save and the website updates by itself, usually within a couple of minutes.
 
-Events dated before the day of a build are omitted. Remove an expired listing or trigger a new build if the site has had no recent changes.
+- **What's on:** press Add, then fill in the name and date. Past events disappear by themselves.
+- **Gallery photos:** add, caption, reorder or remove photos.
+- **Phone, email and notices:** change the phone number everywhere at once, set the booking email, or show a notice on every page.
+- **Lodges that meet here:** the list on the Freemasonry page.
+- **Main pages** and **Pages for Google searches:** the heading, opening sentence and main photo of each page.
+
+Nothing is lost by a mistake. Every save is kept in the repository history and can be undone. A faulty event is left out and does not stop the site publishing.
+
+To let someone else edit, invite them by email from Collaborators in Pages CMS.
