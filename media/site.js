@@ -48,6 +48,42 @@
     });
   }));
 
+  // Snow on the homepage and Christmas page, 1 December to 6 January
+  const snowy = $('[data-snow]'), now = new Date(), month = now.getMonth();
+  if (snowy && (month === 11 || (month === 0 && now.getDate() <= 6)) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const sky = document.createElement('canvas'), stop = document.createElement('button'), ctx = sky.getContext('2d');
+    sky.className = 'snow'; sky.setAttribute('aria-hidden', 'true');
+    stop.className = 'snow-stop'; stop.type = 'button';
+    snowy.append(sky, stop);
+    let w, h, flakes = [], frame = 0, last = 0, seen = true, on = true;
+    try { on = localStorage.getItem('snow') !== 'off'; } catch { /* private browsing */ }
+    const flake = y => ({ x: Math.random() * w, y: y ?? Math.random() * h, r: 1 + Math.random() * 2.6, v: 22 + Math.random() * 38, s: Math.random() * 6.3 });
+    const size = () => {
+      const scale = Math.min(devicePixelRatio || 1, 2);
+      if (w === snowy.clientWidth && h === snowy.clientHeight) return;
+      w = snowy.clientWidth; h = snowy.clientHeight;
+      sky.width = w * scale; sky.height = h * scale; ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      flakes = Array.from({ length: Math.min(130, Math.round(w * h / 6500)) }, () => flake());
+    };
+    const draw = t => {
+      const dt = Math.min(.05, (t - last) / 1000); last = t;
+      ctx.clearRect(0, 0, w, h); ctx.fillStyle = '#fff';
+      flakes.forEach((f, i) => {
+        f.y += f.v * dt; f.s += dt; f.x += Math.sin(f.s) * 12 * dt;
+        if (f.y > h + 5) f = flakes[i] = flake(-5);
+        ctx.globalAlpha = .35 + f.r / 7; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.3); ctx.fill();
+      });
+      frame = requestAnimationFrame(draw);
+    };
+    const run = () => {
+      cancelAnimationFrame(frame); sky.hidden = !on; stop.textContent = on ? 'Stop the snow' : 'Let it snow';
+      if (on && seen && !document.hidden) { last = performance.now(); frame = requestAnimationFrame(draw); }
+    };
+    stop.addEventListener('click', () => { on = !on; try { localStorage.setItem('snow', on ? 'on' : 'off'); } catch { /* not remembered */ } run(); });
+    new IntersectionObserver(e => { seen = e[0].isIntersecting; run(); }).observe(snowy);
+    document.addEventListener('visibilitychange', run); new ResizeObserver(size).observe(snowy); size(); run();
+  }
+
   // Enquiry: write the message for them
   const form = $('.builder');
   if (form) {

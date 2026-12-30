@@ -130,6 +130,12 @@ for (const file of contentFiles) {
   await writeFile(pagePath, page);
 }
 
+// Snow can be turned off in Pages CMS. The script only shows it from 1 December to 6 January.
+if (details.snow !== false) for (const [path, hero] of [['index.html', 'light-hero'], ['christmas-party-venue-chorley/index.html', 'page-hero']]) {
+  const page = await readFile(join('dist', path), 'utf8');
+  await writeFile(join('dist', path), page.replace(`<section class="${hero}">`, `<section class="${hero}" data-snow>`));
+}
+
 const enquiryPath = join('dist', 'enquire', 'index.html');
 let enquiry = await readFile(enquiryPath, 'utf8');
 if (bookingEmail) {

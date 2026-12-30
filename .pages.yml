@@ -89,6 +89,10 @@ content:
         label: "Notice at the top of every page"
         type: string
         description: "For example: The office is closed until 4 January. Leave blank for no notice."
+      - name: snow
+        label: "Snow at Christmas"
+        type: boolean
+        description: "Falls on the homepage and Christmas party page from 1 December to 6 January, then stops by itself."
       - name: phone
         label: "Phone number"
         type: string
