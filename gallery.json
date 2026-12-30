@@ -1,52 +1,64 @@
 {
   "photos": [
     {
-      "photo": "/assets/room-blue.webp",
-      "caption": "Dinner before the band, in blue"
+      "photo": "/assets/function-room-hire-chorley-blue-lighting.webp",
+      "caption": "Dinner before the band, in blue",
+      "alt": "Round tables laid for dinner under blue lighting, facing the stage in the function room at Cunliffe Hall, Chorley"
     },
     {
-      "photo": "/assets/table-christmas.webp",
-      "caption": "Christmas dinner"
+      "photo": "/assets/christmas-party-table-cunliffe-hall-chorley.webp",
+      "caption": "Christmas dinner",
+      "alt": "Long table dressed for a Christmas party at Cunliffe Hall, with poinsettias, crackers and white chair covers"
     },
     {
-      "photo": "/assets/room-purple.webp",
-      "caption": "The same room in purple"
+      "photo": "/assets/party-venue-chorley-purple-lighting.webp",
+      "caption": "The same room in purple",
+      "alt": "Function room at Cunliffe Hall set for a party, with candlelit tables and purple stage lighting"
     },
     {
-      "photo": "/assets/birthday-50.webp",
-      "caption": "A 50th birthday"
+      "photo": "/assets/50th-birthday-party-cunliffe-hall-chorley.webp",
+      "caption": "A 50th birthday",
+      "alt": "Black and gold balloon arch around a photo board at a 50th birthday party at Cunliffe Hall, Chorley"
     },
     {
-      "photo": "/assets/table-setting.webp",
-      "caption": "Candles and folded napkins"
+      "photo": "/assets/dinner-table-setting-cunliffe-hall-chorley.webp",
+      "caption": "Candles and folded napkins",
+      "alt": "Round dinner table with candles, folded white napkins and place cards at Cunliffe Hall"
     },
     {
-      "photo": "/assets/wedding-cake.webp",
-      "caption": "The cake table"
+      "photo": "/assets/wedding-cake-table-cunliffe-hall-chorley.webp",
+      "caption": "The wedding cake table",
+      "alt": "Four-tier white wedding cake with dark red and white flowers beside a Mr and Mrs sign at Cunliffe Hall"
     },
     {
-      "photo": "/assets/hall-04.webp",
-      "caption": "Room dressed for a celebration"
+      "photo": "/assets/wedding-top-table-cunliffe-hall-chorley.webp",
+      "caption": "The top table, ready for the couple",
+      "alt": "Mr and Mrs signs on two blue chairs at the top table of a wedding reception at Cunliffe Hall, Chorley"
     },
     {
-      "photo": "/assets/hall-03.webp",
-      "caption": "A Cunliffe Hall wedding"
+      "photo": "/assets/wedding-couple-cunliffe-hall-chorley.webp",
+      "caption": "A Cunliffe Hall wedding",
+      "alt": "Bride and groom standing between flower-dressed columns and lanterns at their Cunliffe Hall wedding"
     },
     {
-      "photo": "/assets/hall-02.webp",
-      "caption": "The Cunliffe Street entrance"
+      "photo": "/assets/cunliffe-hall-chorley-exterior.webp",
+      "caption": "The Cunliffe Street entrance",
+      "alt": "Red-brick front of Cunliffe Hall in Chorley, with arched stone windows and blue double doors"
     },
     {
-      "photo": "/assets/hall-01.webp",
-      "caption": "Live entertainment on the dance floor"
+      "photo": "/assets/live-band-stage-cunliffe-hall-chorley.webp",
+      "caption": "A band on stage",
+      "alt": "Live band on stage at Cunliffe Hall, with pink and green lights reflected on the dance floor"
     },
     {
-      "photo": "/assets/hall-05.webp",
-      "caption": "The details make the day"
+      "photo": "/assets/christening-cake-cunliffe-hall-chorley.webp",
+      "caption": "A christening cake",
+      "alt": "White christening cake with buttercream flowers on a table at Cunliffe Hall, Chorley"
     },
     {
-      "photo": "/assets/hall-06.webp",
-      "caption": "A live event night"
+      "photo": "/assets/live-music-night-cunliffe-hall-chorley.webp",
+      "caption": "A live music night",
+      "alt": "Musicians playing under laser lights at a live music night at Cunliffe Hall, Chorley"
     }
   ]
 }

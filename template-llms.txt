@@ -14,6 +14,13 @@
 
 - [Rooms](https://cunliffe-hall-chorley.pages.dev/venue-hire/): the function rooms and boardroom
 - [Celebrations](https://cunliffe-hall-chorley.pages.dev/celebrations/): birthdays, engagements, weddings and family events
+- [Weddings](https://cunliffe-hall-chorley.pages.dev/weddings/): wedding receptions for up to about 150 guests
+- [Birthdays](https://cunliffe-hall-chorley.pages.dev/birthday-venue-chorley/): birthday parties
+- [Engagements](https://cunliffe-hall-chorley.pages.dev/engagement-party-venue-chorley/): engagement parties
+- [Christenings](https://cunliffe-hall-chorley.pages.dev/christening-venue-chorley/): christening and naming day parties
+- [Christmas parties](https://cunliffe-hall-chorley.pages.dev/christmas-party-venue-chorley/): work, club and family Christmas parties
+- [Function room hire](https://cunliffe-hall-chorley.pages.dev/function-room-hire-chorley/): rooms, capacity and what to include in an enquiry
+- [Meeting room hire](https://cunliffe-hall-chorley.pages.dev/meeting-room-hire-chorley/): boardroom and training space
 - [Meetings](https://cunliffe-hall-chorley.pages.dev/meetings/): boardroom, training and club bookings
 - [Freemasonry in Chorley](https://cunliffe-hall-chorley.pages.dev/freemasonry/): the building's history, its lodges, charity and how to join
 - [Visit](https://cunliffe-hall-chorley.pages.dev/visit-accessibility/): directions, parking and access

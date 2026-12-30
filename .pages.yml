@@ -76,6 +76,10 @@ content:
             type: string
             description: "A few words, such as: Christmas dinner"
             required: true
+          - name: alt
+            label: "What the photo shows"
+            type: string
+            description: "One plain sentence. It is read aloud to blind visitors and used by Google."
   - name: details
     label: "Phone, email and notices"
     type: file
@@ -300,6 +304,72 @@ content:
         label: "Birthday parties"
         type: file
         path: page-birthday-venue-chorley.json
+        fields:
+          - name: headline
+            label: "Big heading"
+            type: string
+            required: true
+          - name: intro
+            label: "Opening sentence"
+            type: text
+            description: "One or two short sentences."
+            required: true
+          - name: photo
+            label: "Main photo"
+            type: image
+            description: "Landscape photos look best. JPG, PNG or WebP, up to 4 MB. Smaller files load faster on phones."
+          - name: photo_alt
+            label: "What the photo shows"
+            type: string
+            description: "One plain sentence on what the photo shows. It is read aloud to blind visitors and used by Google."
+      - name: weddings
+        label: "Weddings"
+        type: file
+        path: page-weddings.json
+        fields:
+          - name: headline
+            label: "Big heading"
+            type: string
+            required: true
+          - name: intro
+            label: "Opening sentence"
+            type: text
+            description: "One or two short sentences."
+            required: true
+          - name: photo
+            label: "Main photo"
+            type: image
+            description: "Landscape photos look best. JPG, PNG or WebP, up to 4 MB. Smaller files load faster on phones."
+          - name: photo_alt
+            label: "What the photo shows"
+            type: string
+            description: "One plain sentence on what the photo shows. It is read aloud to blind visitors and used by Google."
+      - name: christening-venue-chorley
+        label: "Christenings"
+        type: file
+        path: page-christening-venue-chorley.json
+        fields:
+          - name: headline
+            label: "Big heading"
+            type: string
+            required: true
+          - name: intro
+            label: "Opening sentence"
+            type: text
+            description: "One or two short sentences."
+            required: true
+          - name: photo
+            label: "Main photo"
+            type: image
+            description: "Landscape photos look best. JPG, PNG or WebP, up to 4 MB. Smaller files load faster on phones."
+          - name: photo_alt
+            label: "What the photo shows"
+            type: string
+            description: "One plain sentence on what the photo shows. It is read aloud to blind visitors and used by Google."
+      - name: christmas-party-venue-chorley
+        label: "Christmas parties"
+        type: file
+        path: page-christmas-party-venue-chorley.json
         fields:
           - name: headline
             label: "Big heading"

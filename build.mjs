@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
@@ -32,6 +33,25 @@ const cleanLink = (link) => {
   } catch { return ''; }
 };
 
+// Reads a photo's width and height, so pages do not jump about while photos load.
+function photoSize(photo) {
+  try {
+    const b = readFileSync(join('media', photo.replace('/assets/', '')));
+    if (b.toString('latin1', 1, 4) === 'PNG') return [b.readUInt32BE(16), b.readUInt32BE(20)];
+    if (b.toString('latin1', 8, 12) === 'WEBP') {
+      const kind = b.toString('latin1', 12, 16);
+      if (kind === 'VP8X') return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1];
+      if (kind === 'VP8L') { const n = b.readUInt32LE(21); return [(n & 0x3fff) + 1, ((n >>> 14) & 0x3fff) + 1]; }
+      return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+    }
+  } catch { /* fall through: the photo still shows without its size */ }
+  return null;
+}
+const sizeAttributes = (photo) => {
+  const size = photoSize(photo);
+  return size ? ` width="${size[0]}" height="${size[1]}"` : '';
+};
+
 // One bad listing is skipped with a warning, so it never stops the site publishing.
 const eventFiles = (await readdir('events')).filter(name => name.endsWith('.json'));
 const events = [];
@@ -53,7 +73,7 @@ function renderEvent(event) {
   const photo = cleanPhoto(event.photo, '');
   const link = cleanLink(event.tickets);
   const facts = [event.time, event.price].filter(Boolean).map(fact => `<span>${escapeHtml(fact)}</span>`).join('');
-  return `<article class="event" data-date="${date}">${photo ? `<img src="${escapeHtml(photo)}" alt="" loading="lazy">` : ''}
+  return `<article class="event" data-date="${date}">${photo ? `<img src="${escapeHtml(photo)}" alt="${escapeHtml(event.title)} at Cunliffe Hall, Chorley"${sizeAttributes(photo)} loading="lazy">` : ''}
     <div><p class="event-when"><time datetime="${date}">${dateFormat.format(new Date(date))}</time>${facts}</p>
     <h3>${escapeHtml(event.title)}</h3><p>${escapeHtml(event.details || '')}</p>
     ${link ? `<a class="btn btn-primary" href="${escapeHtml(link)}">Get tickets</a>` : ''}</div></article>`;
@@ -68,7 +88,7 @@ const eventSchema = () => JSON.stringify(upcoming.map(event => ({
 const gallery = (await loadJson('gallery.json')).photos || [];
 const lodges = (await loadJson('lodges.json')).lodges || [];
 const galleryHtml = gallery.filter(item => cleanPhoto(item.photo, '')).map(item =>
-  `<figure class="gallery-item"><img src="${escapeHtml(item.photo)}" alt="${escapeHtml(item.caption || '')}" loading="lazy"><figcaption>${escapeHtml(item.caption || '')}</figcaption></figure>`).join('');
+  `<figure class="gallery-item"><img src="${escapeHtml(item.photo)}" alt="${escapeHtml(item.alt || item.caption || '')}"${sizeAttributes(item.photo)} loading="lazy"><figcaption>${escapeHtml(item.caption || '')}</figcaption></figure>`).join('');
 const lodgesHtml = lodges.filter(item => item.name).map(item =>
   `<li>${escapeHtml(item.name)}<span>No. ${escapeHtml(item.number || '')}</span></li>`).join('');
 
@@ -87,7 +107,7 @@ for (const file of contentFiles) {
   const fields = await loadJson(file);
   const template = await readFile(pagePath, 'utf8');
   const page = template.replace(/\{\{(\w+)\}\}/g, (token, name) => {
-    if (name === 'photo') return escapeHtml(cleanPhoto(fields.photo, '/assets/room-blue.webp'));
+    if (name === 'photo') return escapeHtml(cleanPhoto(fields.photo, '/assets/function-room-hire-chorley-blue-lighting.webp'));
     if (!fields[name]) console.warn(`${file}: "${name}" is blank.`);
     return escapeHtml(fields[name] || '');
   }).replace(/<!-- events -->([\s\S]*?)<!-- \/events -->/, (_, empty) => upcoming.length
@@ -123,13 +143,31 @@ for (const item of await readdir('dist', { recursive: true, withFileTypes: true 
     ? output.replace('content="noindex"', 'content="index,follow,max-image-preview:large"') : output);
 }
 
-await writeFile('dist/_headers', allowIndexing ? '' : '/*\n  X-Robots-Tag: noindex\n');
+// Phones get the 800px copy of a photo where media holds one (name-800.webp).
+const sitemapPhotos = {};
+for (const route of Object.values(templates).filter(route => route.endsWith('.html'))) {
+  const path = join('dist', route);
+  const page = (await readFile(path, 'utf8')).replace(/<img[^>]*>/g, tag => {
+    const src = tag.match(/ src="\/assets\/([\w-]+)\.webp"/)?.[1];
+    if (!src || tag.includes('srcset=') || src.endsWith('-800') || !existsSync(`media/${src}-800.webp`)) return tag;
+    const sizes = tag.includes('class="shot') ? '100vw' : '(max-width:760px) 100vw,50vw';
+    return tag.replace(' src=', ` srcset="/assets/${src}-800.webp 800w,/assets/${src}.webp ${photoSize(`/assets/${src}.webp`)[0]}w" sizes="${sizes}" src=`);
+  });
+  await writeFile(path, page);
+  sitemapPhotos['/' + route.replace(/index\.html$/, '')] = [...new Set([...page.matchAll(/<img[^>]* src="(\/assets\/[^"]+\.(?:webp|jpe?g|png))"/g)].map(match => match[1].replace('-800.webp', '.webp')))];
+}
+const sitemap = await readFile('dist/sitemap.xml', 'utf8');
+await writeFile('dist/sitemap.xml', sitemap.replace(/<loc>([^<]+)<\/loc>(<lastmod>[^<]+<\/lastmod>)?/g, (entry, loc) =>
+  entry + (sitemapPhotos[new URL(loc).pathname] || []).map(photo => `<image:image><image:loc>${siteOrigin.origin}${escapeHtml(photo)}</image:loc></image:image>`).join('')));
 
-// Addresses from the hall's previous website.
+const caching = ['webp', 'woff2'].map(type => `/assets/*.${type}\n  Cache-Control: public, max-age=604800\n`).join('');
+await writeFile('dist/_headers', caching + (allowIndexing ? '' : '/*\n  X-Robots-Tag: noindex\n'));
+
+// Addresses from the hall's previous website, then the old photo names.
 await writeFile('dist/_redirects', `/history/* /freemasonry/ 301
 /freemasonry-in-chorley/* /freemasonry/ 301
 /chorley-masonic/* /freemasonry/ 301
-/weddings/* /celebrations/ 301
+/fine-dining/* /celebrations/ 301
 /venue-in-chorley-lancashire/* /venue-hire/ 301
 /corporate-events/* /meetings/ 301
 /news/* /whats-on/ 301
@@ -137,4 +175,32 @@ await writeFile('dist/_redirects', `/history/* /freemasonry/ 301
 /tag/* /whats-on/ 301
 /contact/* /enquire/ 301
 /contact-us/* /enquire/ 301
+/assets/room-blue.webp /assets/function-room-hire-chorley-blue-lighting.webp 301
+/assets/room-blue-800.webp /assets/function-room-hire-chorley-blue-lighting-800.webp 301
+/assets/room-purple.webp /assets/party-venue-chorley-purple-lighting.webp 301
+/assets/room-purple-800.webp /assets/party-venue-chorley-purple-lighting-800.webp 301
+/assets/room-green.webp /assets/function-room-stage-dance-floor-chorley.webp 301
+/assets/room-green-800.webp /assets/function-room-stage-dance-floor-chorley-800.webp 301
+/assets/room-amber.webp /assets/evening-function-room-chorley-amber-lighting.webp 301
+/assets/room-amber-800.webp /assets/evening-function-room-chorley-amber-lighting-800.webp 301
+/assets/hall-01.webp /assets/live-band-stage-cunliffe-hall-chorley.webp 301
+/assets/hall-01-800.webp /assets/live-band-stage-cunliffe-hall-chorley-800.webp 301
+/assets/hall-02.webp /assets/cunliffe-hall-chorley-exterior.webp 301
+/assets/hall-02-800.webp /assets/cunliffe-hall-chorley-exterior-800.webp 301
+/assets/hall-03.webp /assets/wedding-couple-cunliffe-hall-chorley.webp 301
+/assets/hall-03-800.webp /assets/wedding-couple-cunliffe-hall-chorley-800.webp 301
+/assets/hall-04.webp /assets/wedding-top-table-cunliffe-hall-chorley.webp 301
+/assets/hall-04-800.webp /assets/wedding-top-table-cunliffe-hall-chorley-800.webp 301
+/assets/hall-05.webp /assets/christening-cake-cunliffe-hall-chorley.webp 301
+/assets/hall-05-800.webp /assets/christening-cake-cunliffe-hall-chorley-800.webp 301
+/assets/hall-06.webp /assets/live-music-night-cunliffe-hall-chorley.webp 301
+/assets/hall-06-800.webp /assets/live-music-night-cunliffe-hall-chorley-800.webp 301
+/assets/birthday-50.webp /assets/50th-birthday-party-cunliffe-hall-chorley.webp 301
+/assets/birthday-50-800.webp /assets/50th-birthday-party-cunliffe-hall-chorley-800.webp 301
+/assets/table-christmas.webp /assets/christmas-party-table-cunliffe-hall-chorley.webp 301
+/assets/table-christmas-800.webp /assets/christmas-party-table-cunliffe-hall-chorley-800.webp 301
+/assets/table-setting.webp /assets/dinner-table-setting-cunliffe-hall-chorley.webp 301
+/assets/table-setting-800.webp /assets/dinner-table-setting-cunliffe-hall-chorley-800.webp 301
+/assets/wedding-cake.webp /assets/wedding-cake-table-cunliffe-hall-chorley.webp 301
+/assets/wedding-cake-800.webp /assets/wedding-cake-table-cunliffe-hall-chorley-800.webp 301
 `);

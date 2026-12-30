@@ -18,5 +18,9 @@
   "template-venue-hire.html": "venue-hire/index.html",
   "template-visit-accessibility.html": "visit-accessibility/index.html",
   "template-whats-on.html": "whats-on/index.html",
-  "template-llms.txt": "llms.txt"
+  "template-llms.txt": "llms.txt",
+  "template-weddings.html": "weddings/index.html",
+  "template-christening-venue-chorley.html": "christening-venue-chorley/index.html",
+  "template-christmas-party-venue-chorley.html": "christmas-party-venue-chorley/index.html",
+  "template-indexnow.txt": "b1f0c7a94e2d4c6f8a35d7e9026c41ab.txt"
 }
