@@ -6,7 +6,7 @@ Migration copy of the existing Cunliffe Hall website on ChatGPT Sites. Node.js 2
 
 Run `node build.mjs` to generate `dist`. Create a private GitHub repository for these source files. Connect that repository and its main branch to a Cloudflare Pages project. Select the framework preset None, set the build command to `node build.mjs`, and set the output directory to `dist`.
 
-Preview builds include noindex directives. Verify the preview before attaching the hall domain and preserve existing mail records during DNS changes. Set `SITE_ORIGIN` to the final HTTPS origin and `SITE_INDEXABLE=true` when approved for search indexing. Before launch, confirm photo permissions and the privacy details.
+The site is served at https://www.cunliffehall.co.uk. The domain stays at names.co.uk, where the `www` record points to `cunliffe-hall-chorley.pages.dev` and the bare domain forwards to `www`. Leave the mail records there alone. Set `SITE_INDEXABLE=false` to hide the site from search engines.
 
 The enquiry page uses the hall's existing phone and Facebook contact until `BOOKING_EMAIL` is set to its confirmed booking inbox. With that variable set, the form prepares an email in the visitor's email app.
 

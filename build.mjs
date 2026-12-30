@@ -2,12 +2,12 @@ import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
 const originalOrigin = 'https://cunliffe-hall-chorley.pages.dev';
-const siteOrigin = new URL(process.env.SITE_ORIGIN || originalOrigin);
+const siteOrigin = new URL(process.env.SITE_ORIGIN || 'https://www.cunliffehall.co.uk');
 if (siteOrigin.protocol !== 'https:' || siteOrigin.href !== siteOrigin.origin + '/') {
   throw new Error('SITE_ORIGIN must be an HTTPS origin without a path.');
 }
-const allowIndexing = process.env.SITE_INDEXABLE === 'true' &&
-  Boolean(process.env.SITE_ORIGIN);
+// Search engines may list the site unless SITE_INDEXABLE is set to false.
+const allowIndexing = process.env.SITE_INDEXABLE !== 'false';
 const details = JSON.parse(await readFile('details.json', 'utf8'));
 let bookingEmail = (details.booking_email || process.env.BOOKING_EMAIL || '').trim();
 if (bookingEmail && !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(bookingEmail)) {
@@ -124,3 +124,17 @@ for (const item of await readdir('dist', { recursive: true, withFileTypes: true 
 }
 
 await writeFile('dist/_headers', allowIndexing ? '' : '/*\n  X-Robots-Tag: noindex\n');
+
+// Addresses from the hall's previous website.
+await writeFile('dist/_redirects', `/history/* /freemasonry/ 301
+/freemasonry-in-chorley/* /freemasonry/ 301
+/chorley-masonic/* /freemasonry/ 301
+/weddings/* /celebrations/ 301
+/venue-in-chorley-lancashire/* /venue-hire/ 301
+/corporate-events/* /meetings/ 301
+/news/* /whats-on/ 301
+/category/* /whats-on/ 301
+/tag/* /whats-on/ 301
+/contact/* /enquire/ 301
+/contact-us/* /enquire/ 301
+`);
