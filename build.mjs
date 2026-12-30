@@ -123,7 +123,10 @@ let enquiry = await readFile(enquiryPath, 'utf8');
 if (bookingEmail) {
   enquiry = enquiry
     .replace('class="builder"', `class="builder" data-recipient="${escapeHtml(bookingEmail)}"`)
-    .replace('Copy message</button>', 'Email the hall</button>');
+    .replace('Copy message</button>', 'Email the hall</button>')
+    .replace('<!-- email -->', `<a href="mailto:${escapeHtml(bookingEmail)}"><small>Email</small>${escapeHtml(bookingEmail)}</a>`)
+    .replace('fill this in and we’ll word the message for you.', 'fill this in and we’ll write the email for you to send.')
+    .replace(/or send a ready-written message on Facebook\./g, 'or email us with your date.');
 }
 await writeFile(enquiryPath, enquiry);
 
@@ -135,7 +138,13 @@ for (const item of await readdir('dist', { recursive: true, withFileTypes: true 
   if (!item.isFile() || !/\.(html|xml|txt)$/.test(item.name)) continue;
   const path = join(item.parentPath, item.name);
   const original = await readFile(path, 'utf8');
-  const output = original.replaceAll(originalOrigin, siteOrigin.origin)
+  const withEmail = !bookingEmail ? original : original
+    .replaceAll('<li><a href="tel:+441257270940">01257 270940</a></li>', `<li><a href="tel:+441257270940">01257 270940</a></li><li><a href="mailto:${escapeHtml(bookingEmail)}">${escapeHtml(bookingEmail)}</a></li>`)
+    .replaceAll('"telephone": "+441257270940"', `"telephone": "+441257270940", "email": "${bookingEmail}"`)
+    .replace('- Phone: 01257 270940', `- Phone: 01257 270940\n- Email: ${bookingEmail}`)
+    .replace('For questions about your information, call 01257 270940 or write to', `For questions about your information, call 01257 270940, email ${escapeHtml(bookingEmail)} or write to`)
+    .replaceAll('Call 01257 270940 or use the Check a date page.', `Call 01257 270940, email ${bookingEmail} or use the Check a date page.`);
+  const output = withEmail.replaceAll(originalOrigin, siteOrigin.origin)
     .replaceAll('https://www.facebook.com/CunliffeHallChorley/', () => escapeHtml(facebook))
     .replaceAll('+441257270940', () => phoneLink).replaceAll('01257 270940', () => escapeHtml(phone))
     .replace('<header class="site-header">', () => notice + '<header class="site-header">');

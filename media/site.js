@@ -58,14 +58,19 @@
       const f = form.elements, d = f.date.value && new Date(f.date.value + 'T12:00');
       const when = d ? d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '[date]';
       out.value = `Hello, is Cunliffe Hall available on ${when}? It's for ${f.occasion.value.toLowerCase()}, with around ${f.guests.value || '[number]'} guests.` +
-        (f.notes.value ? ` ${f.notes.value.trim()}` : '') + ` Could you let me know which room would suit and what it would cost? Thank you${f.name.value ? ', ' + f.name.value.trim() : ''}.`;
+        (f.notes.value ? ` ${f.notes.value.trim()}` : '') + ` Could you let me know which room would suit and what it would cost? Thank you${f.name.value ? ', ' + f.name.value.trim() : ''}.` +
+        (f.phone.value ? ` My number is ${f.phone.value.trim()}.` : '');
     };
     form.addEventListener('input', e => { if (e.target === out) edited = true; else write(); });
     form.addEventListener('submit', async e => {
       e.preventDefault();
       if (form.dataset.recipient) {
-        location.href = `mailto:${encodeURI(form.dataset.recipient)}?subject=${encodeURIComponent('Venue enquiry')}&body=${encodeURIComponent(out.value)}`;
-        status.textContent = 'Now press send in your email app.';
+        const f = form.elements, date = f.date.value ? new Date(f.date.value + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : 'date to be decided';
+        const subject = `Venue enquiry: ${f.occasion.value.replace(/^An? /, '')}, ${date}`;
+        let copied = false;
+        try { await navigator.clipboard.writeText(out.value); copied = true; } catch { /* the message is still on the page */ }
+        location.href = `mailto:${encodeURI(form.dataset.recipient)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(out.value)}`;
+        status.textContent = `Your email app should open. Press send there to finish. If nothing opens, email ${form.dataset.recipient}${copied ? ' and paste the message, which we have copied for you' : ' with the message above'}.`;
         return;
       }
       try { await navigator.clipboard.writeText(out.value); status.textContent = 'Copied. Paste it into a Facebook message to the hall.'; }
