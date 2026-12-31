@@ -219,3 +219,10 @@ p{margin:0 0 1em}p:last-child{margin-bottom:0}
 .snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}.snow[hidden]{display:none}
 .snow-stop{position:absolute;right:var(--pad);top:1rem;z-index:3;min-height:44px;padding:.4rem 1rem;border:1px solid rgba(255,255,255,.55);border-radius:99px;background:rgba(11,26,48,.75);color:#fff;font:600 .9rem var(--body);cursor:pointer}
 [data-snow] .light-inner,[data-snow] .page-hero-copy{position:relative;z-index:2}
+
+/* map */
+.map-section{padding-top:0}
+.map-frame{background:var(--sky);border-radius:var(--r);min-height:clamp(18rem,45vw,30rem);display:grid;place-content:center;justify-items:center;text-align:center;gap:.6rem;padding:1.5rem}
+.map-frame.open{display:block;min-height:0;padding:0;background:none;text-align:left}
+.map-frame iframe{display:block;width:100%;height:clamp(20rem,50vw,32rem);border:0;border-radius:var(--r)}
+.tally{position:absolute;width:1px;height:1px;border:0;opacity:0;pointer-events:none}

@@ -166,7 +166,7 @@ for (const item of await readdir('dist', { recursive: true, withFileTypes: true 
     .replaceAll('https://www.facebook.com/CunliffeHallChorley/', () => escapeHtml(facebook))
     .replaceAll('+441257270940', () => phoneLink).replaceAll('01257 270940', () => escapeHtml(phone))
     .replace('<header class="site-header">', () => notice + '<header class="site-header">');
-  await writeFile(path, allowIndexing && !/dist\/(404\.html|privacy)/.test(path)
+  await writeFile(path, allowIndexing && !/dist\/(404\.html|privacy|click)/.test(path)
     ? output.replace('content="noindex"', 'content="index,follow,max-image-preview:large"') : output);
 }
 

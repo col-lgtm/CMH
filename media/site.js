@@ -48,6 +48,30 @@
     });
   }));
 
+  // Google map: loads only when asked for, so nobody gets its cookies without choosing to
+  const map = $('.map-frame');
+  $('button', map || document.createElement('i'))?.addEventListener('click', () => {
+    const frame = document.createElement('iframe');
+    frame.src = map.dataset.map; frame.title = 'Google map showing Cunliffe Hall, Cunliffe Street, Chorley';
+    frame.allowFullscreen = true; frame.tabIndex = 0;
+    map.querySelector('p').remove(); map.querySelector('button').remove(); map.prepend(frame); map.classList.add('open'); frame.focus();
+  });
+
+  // Count presses of the call and email buttons. Each opens a blank page out of sight, which
+  // shows in Cloudflare Web Analytics as /click/call/ or /click/email/. Nothing personal is sent.
+  const counted = {};
+  const count = kind => {
+    if (counted[kind]) return;
+    counted[kind] = true;
+    const tally = document.createElement('iframe');
+    tally.src = `/click/${kind}/`; tally.title = ''; tally.tabIndex = -1; tally.setAttribute('aria-hidden', 'true'); tally.className = 'tally';
+    document.body.append(tally); setTimeout(() => tally.remove(), 15000);
+  };
+  document.addEventListener('click', e => {
+    const href = e.target.closest?.('a')?.getAttribute('href') || '';
+    if (href.startsWith('tel:')) count('call'); else if (href.startsWith('mailto:')) count('email');
+  });
+
   // Snow on the homepage and Christmas page, 1 December to 6 January
   const snowy = $('[data-snow]'), now = new Date(), month = now.getMonth();
   if (snowy && (month === 11 || (month === 0 && now.getDate() <= 6)) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -103,6 +127,7 @@
       if (form.dataset.recipient) {
         const f = form.elements, date = f.date.value ? new Date(f.date.value + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : 'date to be decided';
         const subject = `Venue enquiry: ${f.occasion.value.replace(/^An? /, '')}, ${date}`;
+        count('email');
         let copied = false;
         try { await navigator.clipboard.writeText(out.value); copied = true; } catch { /* the message is still on the page */ }
         location.href = `mailto:${encodeURI(form.dataset.recipient)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(out.value)}`;

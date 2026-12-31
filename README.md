@@ -23,3 +23,7 @@ Sign in at https://app.pagescms.org/ and open this repository. Press Save and th
 Nothing is lost by a mistake. Every save is kept in the repository history and can be undone. A faulty event is left out and does not stop the site publishing.
 
 To let someone else edit, invite them by email from Collaborators in Pages CMS.
+
+## Visitor stats
+
+Cloudflare Web Analytics is switched on for the Pages project. Presses of the call and email buttons show there as visits to `/click/call/` and `/click/email/`.

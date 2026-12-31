@@ -22,5 +22,7 @@
   "template-weddings.html": "weddings/index.html",
   "template-christening-venue-chorley.html": "christening-venue-chorley/index.html",
   "template-christmas-party-venue-chorley.html": "christmas-party-venue-chorley/index.html",
-  "template-indexnow.txt": "b1f0c7a94e2d4c6f8a35d7e9026c41ab.txt"
+  "template-indexnow.txt": "b1f0c7a94e2d4c6f8a35d7e9026c41ab.txt",
+  "template-click-call.html": "click/call/index.html",
+  "template-click-email.html": "click/email/index.html"
 }
