@@ -2,6 +2,7 @@
   "phone": "01257 270940",
   "facebook": "https://www.facebook.com/CunliffeHallChorley/",
   "booking_email": "bookings@cunliffehall.co.uk",
-  "notice": "",
-  "snow": true
+  "notice": "Now booking for 2027.",
+  "snow": true,
+  "notice_link": "/enquire/"
 }

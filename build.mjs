@@ -151,7 +151,9 @@ await writeFile(enquiryPath, enquiry);
 const phone = (details.phone || '01257 270940').trim();
 const phoneLink = '+44' + phone.replace(/\D/g, '').replace(/^(44|0)/, '');
 const facebook = cleanLink(details.facebook) || 'https://www.facebook.com/CunliffeHallChorley/';
-const notice = details.notice?.trim() ? `<p class="notice-bar" role="status">${escapeHtml(details.notice.trim())}</p>` : '';
+const noticeLink = /^\/[a-z0-9/-]*$/.test(details.notice_link?.trim() || '')
+  ? ` <a href="${details.notice_link.trim()}">${details.notice_link.trim() === '/enquire/' ? 'Check your date' : 'Find out more'}</a>` : '';
+const notice = details.notice?.trim() ? `<p class="notice-bar" role="status">${escapeHtml(details.notice.trim())}${noticeLink}</p>` : '';
 for (const item of await readdir('dist', { recursive: true, withFileTypes: true })) {
   if (!item.isFile() || !/\.(html|xml|txt)$/.test(item.name)) continue;
   const path = join(item.parentPath, item.name);
@@ -165,7 +167,7 @@ for (const item of await readdir('dist', { recursive: true, withFileTypes: true 
   const output = withEmail.replaceAll(originalOrigin, siteOrigin.origin)
     .replaceAll('https://www.facebook.com/CunliffeHallChorley/', () => escapeHtml(facebook))
     .replaceAll('+441257270940', () => phoneLink).replaceAll('01257 270940', () => escapeHtml(phone))
-    .replace('<header class="site-header">', () => notice + '<header class="site-header">');
+    .replace('<header class="site-header">', () => (path.includes('wakes-') ? '' : notice) + '<header class="site-header">'); // no banner on the page for wakes
   await writeFile(path, allowIndexing && !/dist\/(404\.html|privacy|click)/.test(path)
     ? output.replace('content="noindex"', 'content="index,follow,max-image-preview:large"') : output);
 }

@@ -89,6 +89,10 @@ content:
         label: "Notice at the top of every page"
         type: string
         description: "For example: The office is closed until 4 January. Leave blank for no notice."
+      - name: notice_link
+        label: "Page the notice opens"
+        type: string
+        description: "Optional. A page on this website, such as /enquire/. It adds a link after the notice."
       - name: snow
         label: "Snow at Christmas"
         type: boolean
@@ -389,6 +393,28 @@ content:
         label: "Christenings"
         type: file
         path: page-christening-venue-chorley.json
+        fields:
+          - name: headline
+            label: "Big heading"
+            type: string
+            required: true
+          - name: intro
+            label: "Opening sentence"
+            type: text
+            description: "One or two short sentences."
+            required: true
+          - name: photo
+            label: "Main photo"
+            type: image
+            description: "Landscape photos look best. JPG, PNG or WebP, up to 4 MB. Smaller files load faster on phones."
+          - name: photo_alt
+            label: "What the photo shows"
+            type: string
+            description: "One plain sentence on what the photo shows. It is read aloud to blind visitors and used by Google."
+      - name: wakes-funeral-teas-chorley
+        label: "Wakes and funeral teas"
+        type: file
+        path: page-wakes-funeral-teas-chorley.json
         fields:
           - name: headline
             label: "Big heading"
